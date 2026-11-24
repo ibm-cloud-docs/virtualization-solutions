@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-06"
+lastupdated: "2026-11-24"
 
 keywords: VMware VCS to IBM Cloud VPC migration, VCF Classic to VPC tutorial, virt-v2v IBM Cloud migration, Transit Gateway VCS VPC, VirtIO drivers Windows RHEL IBM Cloud, NSX firewall migration VPC, Ubuntu live boot migration IBM Cloud, netcat disk transfer VPC, cloud-init IBM Cloud VPC configuration, VMware VCF Classic VPC migration tutorial
 
@@ -354,7 +354,7 @@ Use the following steps to obtain and transfer the ISO that contains the Windows
       When prompted whether you trust the remote server, enter **yes** and enter the password of the temporary RHEL virtual server.
 
 ## Preparing the Windows virtual server for migration
-{: #virt-sol-vpc-migration-tutorial-prep-windows-vm}
+{: #virt-sol-vpc-migration-tutorial-prep-windows-vm-vcs}
 {: step}
 
 Before you can migrate the virtual server, you must install the necessary drivers and configure Cloud-init on the Windows virtual server. Use the following steps to prepare the Windows virtual server for migration.
@@ -442,7 +442,7 @@ Use the following information to prepare the RHEL virtual server for migration.
 {{./../../_include-segments/start_netcat_server.md}}
 
 ## Allowing VCS instance onto the private network
-{: #virt-sol-vpc-migration-tutorial-prep-windows-vm}
+{: #virt-sol-vpc-migration-tutorial-allow-vcs-private-network}
 {: step}
 
 Configure Source Network Address Translation (SNAT) rules in NSX to enable network communication between the VCS instance and {{site.data.keyword.cloud_notm}} VPC by using the following steps:
