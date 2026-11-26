@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-09"
+lastupdated: "2026-11-24"
 
 keywords: storage migration OpenShift, storage class conversion, OpenShift Virtualization storage, live migration VMs, PVC migration OpenShift, persistent volume migration, VirtualMachineStorageMigrationPlan, cross-namespace VM migration, storage class migration, retentionPolicy deleteSource
 
@@ -115,20 +115,6 @@ To install the Migration Toolkit for Containers operator from the software catal
 5. Verify the installation by completing the following steps:
    1. Click **Operators** > **Installed operators**.
    2. Confirm that the **Migration Toolkit for Containers operator** appears in the `openshift-migration` project with the **Succeeded** status.
-
-### Verify the target StorageClass StorageProfile
-{: #verify-storageprofile}
-
-The migration controller uses the StorageProfile of the target storage class to determine which access modes and volume modes to use for the destination PVC. If the StorageProfile has empty `claimPropertySets`, migration will stall silently. Ensure the StorageProfile of your target storage class is configured before starting migration. For more information, see [Configuring a StorageProfile](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/virtualization/storage#virt-configuring-storage-profile){: external}.
-To create a Migration controller instance from the installed operator, perform the following steps:
-
-1. Click **Migration Toolkit for Containers operator**.
-2. Under **Provided APIs**, locate the **Migration controller** tile.
-3. Click **Create Instance**.
-4. Click **Create**.
-5. Verify that the MTC pods are running by completing the following steps:
-   1. Click **Workloads** > **Pods**.
-   2. Confirm that all MTC pods are in the **Running** state.
 
 ### Verify the target storage class StorageProfile
 {: #verify-storageprofile}

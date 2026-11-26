@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-30"
+lastupdated: "2026-11-24"
 lasttested: "[{LAST_TESTED_DATE}]"
 
 keywords: Red Hat OpenShift Virtualization, ROVS, ROKS, VPC, VSI, Veeam Backup & Replication, VBR, Cloud Object Storage, COS, Scale-out Backup Repository, SOBR, Disaster Recovery, VM recovery, File Level Recovery
@@ -48,6 +48,8 @@ Before you begin, help ensure that the following prerequisites are in place:
 - To deploy and set up your VBR server on {{site.data.keyword.vpc_short}}, see [Configuring Veeam Backup & Replication for IBM Cloud VPC virtual servers](/docs/virtualization-solutions?topic=virtualization-solutions-veeam-vbr-vpc-vsi-configuration).
 - Open network ports for Veeam backup and restore operations, as described in the [Veeam Ports documentation](https://helpcenter.veeam.com/docs/vbr/userguide/plan_and_manage_used_ports.html){: external}. Firewall rules must permit the required traffic between VBR, the Veeam KubeVirt Proxy (VKP), and the {{site.data.keyword.redhat_openshift_notm}} worker nodes, as described in Veeam's [Ports used by Veeam KubeVirt Proxy](https://helpcenter.veeam.com/docs/vbr/userguide/vkp_ports.html){: external}. VBR connects to VKP over port `443`.
 - The Veeam KubeVirt plug-in installer that is downloaded from [Veeam's download page](https://www.veeam.com/products/data-platform-trial-download.html?tab=virtualization-plugins){: external}.
+
+You can protect multiple Red Hat OpenShift Virtualization clusters with the same VBR server by deploying a VKP for each cluster and registering each one with the same VBR server.
 
 Review Veeam's [Planning guide](https://helpcenter.veeam.com/docs/vbr/userguide/vkp_planning.html){: external} for version compatibility requirements, and the [Sizing Reference for Red Hat OpenShift Virtualization](https://helpcenter.veeam.com/docs/vbr/sizing_reference/sizing_reference.html?ver=13#openshift-virtualization){: external} to ensure that your VBR server and backup infrastructure are sized appropriately for the number of VMs and data volume you intend to protect.
 
@@ -102,12 +104,21 @@ The Veeam plug-in for KubeVirt is scoped exclusively to virtual machines within 
 When you back up to a local repository, Veeam estimates at the start of each backup job whether the extents have enough free space. Backup jobs might fail with "No scale-out repository extents have sufficient disk space to store the backup file," even though some extents have adequate free space. To resolve this issue, review the two solutions in the [Scale-out Backup Repository free space calculation](https://www.veeam.com/kb2282){: external} knowledge base (KB) article, or contact Veeam support to fine-tune your environment with additional registry keys.
 {: note}
 
-For large environments with hundreds of VMs, you might encounter a timeout during the cluster's inventory scan. This timeout occurs because the {{site.data.keyword.redhat_openshift_notm}} HAProxy has a 30-second timeout setting for the VKP route. If you encounter this timeout, run the following command to change the timeout value:
+In large environments with hundreds of VMs, the inventory scan of the cluster might time out. This timeout occurs because of the {{site.data.keyword.redhat_openshift_notm}} load balancer timeout settings. To change the timeout values, complete the following steps.
 
-```sh
-oc annotate route <vkp-route-name> -n <vkp-namespace> --overwrite haproxy.router.openshift.io/timeout=5m
-```
-{: pre}
+1. Run the following command to change the timeout value for the VKP route. Replace `<vkp-route-name>` with the name of the VKP route and `<vkp-namespace>` with the namespace where you deployed VKP.
+
+   ```sh
+   oc annotate route <vkp-route-name> -n <vkp-namespace> --overwrite haproxy.router.openshift.io/timeout=5m
+   ```
+   {: pre}
+
+2. Run the following command to change the idle connection timeout value for the router service. Replace `<router-name>` with the name of the router service.
+
+   ```sh
+   oc annotate service <router-name> -n openshift-ingress --overwrite service.kubernetes.io/ibm-load-balancer-cloud-provider-vpc-idle-connection-timeout=600
+   ```
+   {: pre}
 
 ## Best practices
 {: #virt-sol-openshift-backup-vbr-plugin-best-practices}

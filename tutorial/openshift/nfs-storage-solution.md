@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-11-05"
+lastupdated: "2026-11-25"
 
 keywords: NFS storage OpenShift Virtualization IBM Cloud, IBM Cloud File Storage VPC OpenShift, configure NFS persistent volumes OpenShift IBM Cloud, File Storage for VPC virtualization, OpenShift Virtualization NFS storage class, live migration NFS IBM Cloud, ReadWriteMany storage OpenShift IBM Cloud, NFS StorageClass ROKS, File Storage VPC OpenShift Virtualization IBM Cloud, persistent volumes NFS OpenShift IBM Cloud
 
@@ -29,11 +29,15 @@ Configure {{site.data.keyword.cloud_notm}} File Storage for VPC as persistent st
 
 Explore the sections to access the guide:
 
+
 - [Product overview and planning information](#product-overview-and-planning-information) - Understand IBM VPC File Storage capabilities, profiles, IOPS relationships, and storage concepts
 - [Installation and configuration](#installation-and-configuration) - Install the add-on, configure the default VolumeSnapshotClass, and create virtual machines
 - [Additional configuration scenarios](#additional-configuration-scenarios) - Configure cluster defaults, virtual machine (VM) persistent state, and advanced settings
 - [Monitoring and troubleshooting](#monitoring-troubleshooting) - Monitor file storage and resolve common issues
 - [Best practices and recommendations](#best-practices) - Follow recommended practices for StorageClass selection, capacity planning, and security
+
+
+
 
 ## Product overview and planning information
 {: #product-overview-and-planning-information}
@@ -42,6 +46,7 @@ Explore the sections to access the guide:
 
 ### Key benefits
 {: #key-benefits}
+
 
 - Network File System (NFS)-based shared storage. Network-attached file storage is accessible across multiple zones and virtual server instances within your Virtual Private Cloud (VPC).
 - Native {{site.data.keyword.redhat_openshift_notm}} integration. Full integration with Kubernetes&reg; PersistentVolumeClaims (PVCs) through the IBM VPC File Container Storage Interface (CSI) driver.
@@ -54,6 +59,9 @@ Explore the sections to access the guide:
 - Simplified management. Setup is minimal, with no additional expertise required.
 - Replication capabilities. Zone-to-zone replication is available for disaster recovery scenarios through the {{site.data.keyword.cloud_notm}} VPC portal, not from the {{site.data.keyword.redhat_openshift_notm}} cluster.
 
+
+
+
 ### IBM VPC File Storage overview
 {: #file-storage-for-vpc-overview}
 
@@ -65,7 +73,11 @@ For more information and considerations, see [Enabling the {{site.data.keyword.c
 ### File storage profiles for {{site.data.keyword.redhat_openshift_notm}} Virtualization
 {: #file-storage-profiles}
 
+
 For {{site.data.keyword.redhat_openshift_notm}} Virtualization workloads, use zonal file shares, which provide the optimal balance of performance, cost, and reliability for virtual machine storage.
+
+
+
 
 #### Zonal file shares
 {: #zonal-file-shares}
@@ -90,6 +102,8 @@ Description:The capacity or IOPS specified in the request is not valid for the '
 ```
 {: screen}
 
+
+
 For more information about the zonal file shares profile and a detailed table with the required minimum size per IOPS range, see [Zonal availability profile](/docs/vpc?topic=vpc-file-storage-profiles&interface=ui#dp2-profile).
 
 ### Considerations
@@ -113,10 +127,14 @@ To increase a quota for a particular resource, [contact support](/docs/vpc?topic
 #### Feature limitations
 {: #feature-limitations}
 
+
 - Encryption in transit. Not supported for NFS storage.
 - PVC cloning. Not supported by the IBM VPC File CSI driver at the Kubernetes level.
 - Thin provisioning. Not supported.
 - Advanced Cluster Management (ACM) Disaster Recovery. Not supported.
+
+
+
 
 #### Resource group considerations
 {: #resource-group}
@@ -135,12 +153,20 @@ For troubleshooting and fix information, see [Why does PVC creation fail for Fil
 ### Understanding storage concepts
 {: #understanding-storage-concepts}
 
+
 Before you configure IBM VPC File Storage for {{site.data.keyword.redhat_openshift_notm}} Virtualization, it's essential to understand the core storage concepts and how they work together in an {{site.data.keyword.redhat_openshift_notm}} cluster. In the section, you find the fundamental building blocks that enable storage for both traditional Kubernetes workloads and virtual machines.
+
+
+
 
 ### Understanding storage classes and storage profiles
 {: #storage-classes-and-profiles}
 
+
 {{site.data.keyword.redhat_openshift_notm}} uses two complementary resources to manage storage: StorageClasses for general Kubernetes storage provisioning, and StorageProfiles for virtual machine-specific storage behaviors.
+
+
+
 
 #### Storage classes
 {: #storage-classes-concept}
@@ -188,8 +214,12 @@ Example settings
 
 A `StorageClass` defines how to provision storage, while a `StorageProfile` defines how virtual machines can use that storage.
 
+
 The {{site.data.keyword.redhat_openshift_notm}} Virtualization `Containerized Data Importer` (`CDI`) automatically creates `StorageProfiles` after you install the {{site.data.keyword.redhat_openshift_notm}} Virtualization operator. Whenever you create a new `StorageClass` in the cluster, `CDI` automatically generates a corresponding `StorageProfile`. In {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21.17 or later and 4.22.7 or later, CDI automatically recognizes the `vpc.file.csi.ibm.io` provisioner and populates the correct `claimPropertySets` for IBM VPC File Storage `StorageClasses`, so no manual `StorageProfile` configuration is needed. If you use an earlier 4.21 or 4.22 version, you might need to configure the `StorageProfiles` manually. For more information, see [StorageProfile is incomplete](#storageprofile-incomplete).
 {: note}
+
+
+
 
 ### Understanding default storage class annotations
 {: #default-storage-annotations}
@@ -257,6 +287,7 @@ oc get storageclass -o custom-columns='NAME:.metadata.name,CLUSTER-DEFAULT:.meta
 
 Example output:
 
+
 ```bash
 
 NAME                              CLUSTER-DEFAULT   VIRT-DEFAULT
@@ -266,6 +297,9 @@ ibmc-vpc-block-10iops-tier       <none>            <none>
 ```
 {: screen}
 
+
+
+
 #### Understanding minimum PVC size annotation
 {: #minimum-pvc-size-concept}
 
@@ -273,11 +307,16 @@ The `cdi.kubevirt.io/minimumSupportedPvcSize` annotation is a `StorageProfile` s
 
 When `CDI` creates a PVC for a virtual machine through virtual machine creation, cloning, or `DataVolume` operations, it checks the `StorageProfile` for the `cdi.kubevirt.io/minimumSupportedPvcSize` annotation. If the requested PVC size is smaller than the minimum, `CDI` provisions the PVC with the minimum size instead.
 
+
 This annotation applies only to PVC sizing decisions that CDI makes during supported {{site.data.keyword.redhat_openshift_notm}} Virtualization CDI operations. It does not affect manually created PVCs. If you create a PVC directly by using `oc create` or a YAML manifest, the annotation is ignored, and you can ensure that the capacity meets the IOPS requirements.
+
+
+
 
 The annotation is also not applied to the temporary restore PVC that `CDI` creates during snapshot-based clone workflows. For that intermediate PVC, `CDI` preserves the restore size from the source `VolumeSnapshot` instead of using the minimum size from the target `StorageProfile`.
 
 Example scenario:
+
 
 - You create a boot image PVC from an `ibmc-vpc-file-retain-500-iops` `StorageClass` with a size of 30 GiB.
 - You use that boot image to create or clone a virtual machine into a target `StorageClass` with 3000 IOPS, such as `ibmc-vpc-file-3000-iops`.
@@ -285,6 +324,9 @@ Example scenario:
 - During the snapshot-based clone workflow, `CDI` creates a temporary restore PVC from the `VolumeSnapshot`.
 - That temporary PVC keeps the source snapshot size of 30 GiB instead of applying `cdi.kubevirt.io/minimumSupportedPvcSize: 80Gi` from the target `StorageProfile`.
 - As a result, the workflow can fail because the temporary PVC size does not satisfy the minimum capacity that is required for the 3000 IOPS target `StorageClass`.
+
+
+
 
 ```log
 (combined from similar events): failed to provision volume with StorageClass "ibmc-vpc-file-3000-iops": rpc error: code = InvalidArgument desc = {RequestID: bea20234-e6cb-490e-b1a2-e99292709f50 , BackendError: {Trace Code:, Code:shares_profile_capacity_iops_invalid, Description:The capacity or IOPS specified in the request is not valid for the 'dp2' profile, RC:400 Bad Request.Failed to create file share with the storage provider}, Action: Please provide valid parameters}
@@ -294,34 +336,57 @@ Example scenario:
 This behavior is expected with the current `CDI` logic for snapshot restore PVCs.
 {: important}
 
+
+
 For the minimum size requirements per IOPS tier, refer to the [Zonal availability profile](/docs/vpc?topic=vpc-file-storage-profiles&interface=ui#dp2-profile) in the IBM Cloud documentation.
+
+
 
 ### Advanced storage configuration concepts
 {: #advanced-storage-configuration-concepts}
 
+
 The section covers advanced storage configuration topics for {{site.data.keyword.redhat_openshift_notm}} Virtualization, including clone strategies and performance optimization.
+
+
+
 
 #### Understanding CDI boot volumes
 {: #cdi-boot-volumes}
 
+
 With {{site.data.keyword.redhat_openshift_notm}} Virtualization, you can create and use VM templates to provision system environments consistently. For more information about VM templates, see [Creating virtual machines from Red Hat&reg; images](https://docs.redhat.com/en/documentation/openshift_container_platform/4.20/html/virtualization/advanced-vm-creation#virt-creating-vms-from-rh-images-overview){: external}.
+
+
+
 
 #### Understanding CDI clone strategies
 {: #cdi-clone-strategies}
 
+
 When {{site.data.keyword.redhat_openshift_notm}} Virtualization needs to create a new VM disk from an existing source (such as cloning a VM or creating a VM from a template), the `Containerized Data Importer` (`CDI`) uses a clone strategy to copy the data. The clone strategy is defined in the `StorageProfile` and determines how efficiently and reliably the cloning operation is run.
+
+
+
 
 `CDI` supports three clone strategies: `snapshot`, `copy`, and `csi-clone`. To learn more about the clone strategies, see [Customizing the storage profile default cloning strategy](https://docs.redhat.com/en/documentation/openshift_container_platform/4.21/html/virtualization/storage#virt-customizing-storage-profile-default-cloning-strategy_virt-configuring-storage-profile){: external}.
 
 #### Clone strategy for {{site.data.keyword.cloud_notm}} File Storage
 {: #clone-strategy-vpc-file}
 
+
 For IBM VPC File Storage, both `snapshot` and `host cloning` strategies are supported.
+
+
+
 
 The `csi-clone` strategy is not supported for this provider.
 {: note}
 
+
+
 How the snapshot clone strategy works:
+
 
 1. CDI requests a `VolumeSnapshot` of the source `PersistentVolume` through the VPC File CSI driver, which calls the IBM Cloud VPC API to create a snapshot of the underlying file share in the IBM Cloud backend.
 2. The system creates a new PersistentVolume from the snapshot.
@@ -348,8 +413,12 @@ Important considerations:
 
 The clone strategy is defined in `StorageProfiles`. The default clone strategy for IBM VPC File Storage is `snapshot`. To change the clone strategy, see [Configuring the host-assisted clone strategy](#config-host-assisted-clone).
 
+
+
+
 #### Understanding `dataImportCronSourceFormat`
 {: #dataimportcronsourceformat}
+
 
 The `dataImportCronSourceFormat` property is a `StorageProfile` setting that controls how `CDI` stores and manages boot volume *golden images* for virtual machine provisioning.
 
@@ -370,22 +439,38 @@ Different `StorageClass` (boot volume and destination)
 For the fastest concurrent virtual machine provisioning, use the same `StorageClass` for both the boot volume golden image and the destination virtual machine disks.
 {: tip}
 
+
+
+
 #### Clone strategy considerations for {{site.data.keyword.cloud_notm}} File Storage
 {: #clone-strategy-considerations-for-ibm-cloud-storage}
 
+
 Before you configure IBM VPC File Storage as the default backend storage for {{site.data.keyword.redhat_openshift_notm}} Virtualization, consider which clone strategy best fits your virtual machine provisioning requirements. Your choice depends on provisioning speed needs, IOPS diversity, and operational preferences.
+
+
+
 
 ##### Fastest provisioning for concurrent VM creation
 {: #fastest-provisioning-option}
 
+
 For the fastest virtual machine provisioning when you create multiple VMs concurrently from the same boot volume template, use snapshot-based cloning with `dataImportCronSourceFormat` set to `snapshot`.
 
+
+
+
 Requirements:
+
 
 - Configure a StorageClass with a `Retain` reclaim policy as the default StorageClass for Red Hat OpenShift Virtualization. You can use any pre-shipped `Retain` reclaim policy StorageClass.
 - Set `dataImportCronSourceFormat: snapshot` in the StorageProfile
 
+
+
+
 Tradeoffs:
+
 
 - Storage classes with `Retain` reclaim policy require manual cleanup of `PersistentVolumes` after virtual machines are deleted. For more information about how the kubelet handles the `Retain` policy, see [Retain](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#retain){: external}.
 - Best suited for environments where all virtual machines use the same IOPS tier
@@ -428,10 +513,17 @@ Tradeoffs:
 
 For configuration instructions, see [Configuring the host-assisted clone strategy](#config-host-assisted-clone).
 
+
+
+
 ## Installation and configuration
 {: #installation-and-configuration}
 
+
 Install the File Storage for VPC add-on, configure the default `VolumeSnapshotClass`, and prepare virtual machines by following the end-to-end setup procedure.
+
+
+
 
 ### Prerequisites
 {: #prerequisites}
@@ -440,6 +532,7 @@ Before you set up IBM VPC File Storage with {{site.data.keyword.redhat_openshift
 
 #### Cluster requirements
 {: #cluster-requirements}
+
 
 - {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service cluster running on {{site.data.keyword.cloud_notm}} VPC infrastructure.
 - Bare metal worker nodes. Required for {{site.data.keyword.redhat_openshift_notm}} Virtualization. Must run Red Hat CoreOS&reg;.
@@ -450,16 +543,23 @@ Before you set up IBM VPC File Storage with {{site.data.keyword.redhat_openshift
 Bare-metal node has a "d" suffix (such as bx2d or cx2d) include an extra NVMe&trade; local disk, which is not needed for a File Storage cluster on {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service.
 {: note}
 
+
+
+
 {{site.data.keyword.redhat_openshift_notm}} Virtualization on {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service VPC clusters currently supports bare metal worker nodes only. Virtualized (shared vCPU) worker nodes are not supported.
 {: important}
 
 #### Access requirements
 {: #access-requirements}
 
+
 - {{site.data.keyword.cloud_notm}} account with appropriate permissions.
 - {{site.data.keyword.redhat_openshift_notm}} Command Line Interface (oc CLI).
 - Access to the {{site.data.keyword.cloud_notm}} console.
 - Sufficient permissions to update StorageClasses, VolumeSnapshotClasses, and the HyperConverged custom resource.
+
+
+
 
 ### Installing the File Storage for VPC add-on
 {: #install-addon}
@@ -491,11 +591,13 @@ ibm-vpc-file-csi-node-xxxxx (one per worker node)
 
 When you install the IBM VPC File Storage add-on, the provider automatically creates `StorageClasses`.
 
+
 You need to either uninstall the VPC Block CSI driver (as it has a default `StorageClass`) or change the VPC Block default `StorageClass` to nondefault.
 {: note}
 
 #### Storage class parameters
 {: #storage-class-parameters}
+
 
 For a complete list of default `StorageClasses` and their characteristics, including IOPS tiers, volume binding modes, and reclaim policies, see [Storage class reference documentation](/docs/openshift?topic=openshift-storage-file-vpc-sc-ref).
 
@@ -507,6 +609,7 @@ For a list of available features and instructions on creating custom `StorageCla
 ### Setting up IBM VPC File Storage for {{site.data.keyword.redhat_openshift_notm}} Virtualization
 {: #setup-virtualization}
 
+
 IBM VPC File Storage works with {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21.17 or later and 4.22.7 or later out of the box. In these versions, CDI automatically recognizes the `vpc.file.csi.ibm.io` provisioner and configures `StorageProfiles` with the correct access modes and volume mode. If you use an earlier 4.21 or 4.22 version, you might need to configure the `StorageProfiles` manually. For more information, see [StorageProfile is incomplete](#storageprofile-incomplete).
 
 The following manual configuration steps are required:
@@ -516,13 +619,20 @@ The following manual configuration steps are required:
 
 If you need to install {{site.data.keyword.redhat_openshift_notm}} Virtualization, prepare a cluster from scratch, or change the default StorageClass in the cluster, see [Additional configuration scenarios](#additional-configuration-scenarios).
 
+
+
+
 #### Required configuration
 {: #recommended-config-flow}
+
 
 Before you use IBM VPC File Storage with {{site.data.keyword.redhat_openshift_notm}} Virtualization, configure the default `VolumeSnapshotClass`. This step helps ensure that snapshot-based cloning and virtual machine snapshot operations work correctly.
 
 If your {{site.data.keyword.redhat_openshift_notm}} Virtualization environment already uses another storage provider, such as [{{site.data.keyword.redhat_openshift_notm}} Data Foundation (ODF)](https://www.redhat.com/en/technologies/cloud-computing/openshift-data-foundation){: external}, you do not need to change the cluster default `StorageClasses` to complete the IBM VPC File Storage-specific configuration in the section.
 However, if the environment is intended to use IBM VPC File Storage as the primary storage provider for {{site.data.keyword.redhat_openshift_notm}} Virtualization, it is recommended that you complete the optional steps in [Optional default `StorageClass` reconfiguration](#default-storageclass-reconfiguration).
+
+
+
 
 If your virtual machines require persistent state storage in IBM VPC File Storage for features such as vTPM or UEFI, complete the optional steps in [Optional virtual machine persistent state configuration](#optional-vm-persistent-state-configuration).
 
@@ -542,8 +652,12 @@ oc get volumesnapshotclass -o jsonpath='{range .items[?(@.metadata.annotations.s
 
 Validate that the command returns a default `VolumeSnapshotClass` for IBM VPC File Storage. The output must include an `ibmc-vpcfile` snapshot class and the `vpc.file.csi.ibm.io` driver.
 
+
 A default `VolumeSnapshotClass` is required for {{site.data.keyword.redhat_openshift_notm}} Virtualization snapshot-based cloning operations to work correctly. Without a default `VolumeSnapshotClass`, virtual machine cloning and boot image management operations that rely on snapshots fail.
 {: important}
+
+
+
 
 #### Verifying storage profile configuration
 {: #verify-storageprofile}
@@ -572,23 +686,32 @@ status:
 ```
 {: screen}
 
+
+
 If the `status.claimPropertySets` field is empty or missing, verify that the File Storage add-on is installed and that the CSI driver pods are running. See [Verifying the installation](#verify-installation). If the add-on and pods are healthy, check your {{site.data.keyword.redhat_openshift_notm}} Virtualization version and see [StorageProfile is incomplete](#storageprofile-incomplete).
 {: tip}
+
 
 ### Working with virtual machines
 {: #working-with-vms}
 
 After you configure IBM VPC File Storage as the default `StorageClass`, you can create and manage virtual machines.
 
+
 ### Creating a virtual machine
 {: #create-vm}
 
+
 You can create VMs through the {{site.data.keyword.redhat_openshift_notm}} web console or by using YAML manifests.
+
+
+
 
 #### Using the web console
 {: #create-vm-console}
 
 To create a virtual machine by using the Red Hat OpenShift Virtualization web console, perform the following steps:
+
 
 1. Browse to **Virtualization** > **virtual machines**
 2. Click **Create** > **From template** or **From InstanceType**
@@ -596,6 +719,9 @@ To create a virtual machine by using the Red Hat OpenShift Virtualization web co
 4. Configure VM settings (name, namespace, resources)
 5. The VM automatically uses the default File Storage class for its disks
 6. Click **Create a virtual machine**
+
+
+
 
 #### Using a YAML manifest
 {: #create-vm-yaml}
@@ -651,6 +777,7 @@ spec:
   storageClassName: ibmc-vpc-file-500-iops
 ```
 {: codeblock}
+
 
 ### Using different storage classes for VM disks
 {: #different-storage-classes}
@@ -1064,17 +1191,26 @@ While IBM VPC File Storage provides snapshots for point-in-time recovery, compre
 Veeam&reg; Kasten&trade; is validated to work with IBM VPC File Storage on {{site.data.keyword.redhat_openshift_notm}}:
 Kubernetes-native data protection with {{site.data.keyword.redhat_openshift_notm}} Virtualization support and incremental snapshot capabilities for {{site.data.keyword.cloud_notm}} File Shares. See the [Veeam Kasten reference architecture](https://www.veeam.com/solution-briefs/veeam-kasten-and-red-hat-openshift-virtualization-reference-architecture_wp.pdf){: external}.
 
+
 ## Additional configuration scenarios
 {: #additional-configuration-scenarios}
 
+
 The following section describes other cluster-level and storage configuration tasks that you might apply when you use the IBM VPC File Storage provisioner with {{site.data.keyword.redhat_openshift_notm}} Virtualization. These tasks depend on your environment and goals. Such as preparing a new cluster, enabling required cluster services, or making IBM VPC File Storage the default storage option for the cluster or for {{site.data.keyword.redhat_openshift_notm}} Virtualization.
+
+
+
 
 ### Cluster installation
 {: #optional-cluster-preparation}
 
 If you are creating the cluster, see [Setting up your first cluster in your Virtual Private Cloud (VPC)](/docs/openshift?topic=openshift-vpc_rh_tutorial&interface=ui).
 
+
 While you create the cluster, you can ensure that you complete the following tasks:
+
+
+
 
 - Disable outbound traffic protection.
 - Enable the default `CatalogSource`.
@@ -1107,6 +1243,7 @@ oc -n openshift-marketplace get catalogsource
 ```
 {: codeblock}
 
+
 You can see catalog sources such as `redhat-operators` in a `READY` state.
 
 #### Install {{site.data.keyword.redhat_openshift_notm}} Virtualization Operator
@@ -1114,13 +1251,21 @@ You can see catalog sources such as `redhat-operators` in a `READY` state.
 
 To install the {{site.data.keyword.redhat_openshift_notm}} Virtualization Operator see [{{site.data.keyword.redhat_openshift_notm}} Virtualization installation documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/virtualization/installing#installing-virt-operator_installing-virt){: external}.
 
+
+
+
 ### Default storage class reconfiguration
 {: #default-storageclass-reconfiguration}
 
+
 Use the following tasks only if you want IBM VPC File Storage to become the default storage option for the cluster or for {{site.data.keyword.redhat_openshift_notm}} Virtualization.
+
+
+
 
 #### Step 1: Disable ODF as default, if applicable
 {: #disable-odf-default}
+
 
 If {{site.data.keyword.redhat_openshift_notm}} Data Foundation isn’t installed, or you don’t want to set ODF as default storage for {{site.data.keyword.redhat_openshift_notm}} Virtualization, skip this step, and proceed to Step 2.
 
@@ -1128,6 +1273,9 @@ If {{site.data.keyword.redhat_openshift_notm}} Data Foundation (ODF) is installe
 
 If you do not change the default KubeVirt `StorageClass` from ODF to IBM VPC File Storage, new virtual machines can be provisioned by using the `HostAssistedClone` strategy instead of snapshot-based cloning.
 {: important}
+
+
+
 
 To disable the ODF default StorageClass behavior, edit the ODF add-on configuration resource. On {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service, ODF is managed as a cluster add-on. Editing the `StorageCluster` resource directly is not effective because the add-on operator reconciles it back. Instead, edit the `ocscluster` resource, which is the add-on configuration that the operator uses as its source of truth.
 
@@ -1178,11 +1326,16 @@ oc patch storageclass ibmc-vpc-file-500-iops -p '{"metadata":{"annotations":{"st
 
 This StorageClass uses the Delete reclaim policy, which automatically cleans up storage when you delete PVCs. This behavior is appropriate for general application workloads.
 
+
 This setting applies to general cluster workloads. In Step 3, you configure a different StorageClass with a Retain reclaim policy as the {{site.data.keyword.redhat_openshift_notm}} Virtualization default.
 {: note}
 
+
+
+
 #### Step 3: Set the {{site.data.keyword.redhat_openshift_notm}} Virtualization default storage class
 {: #set-virt-default}
+
 
 Before you configure the default StorageClass for {{site.data.keyword.redhat_openshift_notm}} Virtualization, review the clone strategy options to determine which approach best fits your virtual machine provisioning requirements. For detailed guidance, see [Clone strategy considerations for IBM VPC File Storage](#clone-strategy-considerations-for-ibm-cloud-storage).
 
@@ -1195,12 +1348,19 @@ oc patch storageclass ibmc-vpc-file-retain-500-iops -p '{"metadata":{"annotation
 ```
 {: codeblock}
 
+
+
+
 The system uses this StorageClass for all new virtual machine creations unless you select a different StorageClass during virtual machine creation.
+
 
 Storage classes with a `Retain` reclaim policy require manual cleanup of `PersistentVolumes` after virtual machines are deleted. Plan for ongoing storage management to prevent unused volumes from accumulating.
 {: important}
 
 By default, {{site.data.keyword.redhat_openshift_notm}} Virtualization creates `InstanceType` templates in the `openshift-virtualization-os-images` namespace with a default size of 30 GiB. The `ibmc-vpc-file-retain-500-iops` `StorageClass` can provision 30 GiB file shares with valid IOPS for that capacity.
+
+
+
 
 #### Step 4: Wait for boot volume images to migrate
 {: #wait-for-datasources}
@@ -1235,7 +1395,11 @@ After you change the {{site.data.keyword.redhat_openshift_notm}} Virtualization 
    ```
    {: screen}
 
+
 When all DataSources are ready, you can proceed to create virtual machines by using the new default StorageClass.
+
+
+
 
 ### Optional virtual machine persistent state configuration
 {: #optional-vm-persistent-state-configuration}
@@ -1289,7 +1453,11 @@ Although virtual machine persistent state storage requires `ReadWriteOnce` acces
 
 This orchestration helps ensure that the RWO PVC is attached to only one pod at a time, while still enabling live migration. The brief pause during the handoff is typically measured in milliseconds.
 
+
 For more information about live migration in {{site.data.keyword.redhat_openshift_notm}} Virtualization, see [virtual machine live migration](https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/virtualization/live-migration#virt-about-live-migration){: external}.
+
+
+
 
 #### VM state StorageClass requirements
 {: #vm-state-storage-requirements}
@@ -1378,7 +1546,11 @@ oc get storageclass ibmc-vpc-file-vm-state
 #### Verify the VM state StorageProfile
 {: #configure-vm-state-storageprofile}
 
+
 After you create the VM state `StorageClass`, CDI automatically creates a corresponding `StorageProfile`. In {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21.17 or later and 4.22.7 or later, CDI recognizes the `vpc.file.csi.ibm.io` provisioner and populates the `claimPropertySets` automatically. Verify that CDI has configured the `StorageProfile` correctly:
+
+
+
 
 ```bash
 oc get storageprofile.cdi.kubevirt.io ibmc-vpc-file-vm-state -o yaml
@@ -1386,6 +1558,7 @@ oc get storageprofile.cdi.kubevirt.io ibmc-vpc-file-vm-state -o yaml
 {: codeblock}
 
 Confirm that the `status` section reflects the correct access mode for VM state storage:
+
 
 ```yaml
 status:
@@ -1397,6 +1570,9 @@ status:
   provisioner: vpc.file.csi.ibm.io
 ```
 {: screen}
+
+
+
 
 #### Configure {{site.data.keyword.redhat_openshift_notm}} Virtualization to use VM state storage
 {: #configure-hyperconverged-vm-state}
@@ -1430,10 +1606,15 @@ oc get hyperconverged kubevirt-hyperconverged -n openshift-cnv -o jsonpath='{.sp
 ```
 {: codeblock}
 
+
 The output can show `ibmc-vpc-file-vm-state`.
+
+
+
 
 ### Configure the host-assisted clone strategy
 {: #config-host-assisted-clone}
+
 
 If you need to use the host-assisted copy clone strategy instead of snapshot-based cloning, patch the `StorageProfile` to set `cloneStrategy` to `copy`:
 
@@ -1447,6 +1628,9 @@ oc patch storageprofile.cdi.kubevirt.io <storage-profile-name> --type=merge -p '
 {: codeblock}
 
 Replace `<storage-profile-name>` with the name of the `StorageProfile` you want to configure (for example, `ibmc-vpc-file-3000-iops`).
+
+
+
 
 ## Monitoring and troubleshooting
 {: #monitoring-troubleshooting}
@@ -1517,6 +1701,7 @@ Description:The capacity or IOPS specified in the request is not valid for the '
 ```
 {: screen}
 
+
 Solution: Delete the PVC and re-create it with a valid capacity or IOPS combination according to the [dp2 profile specifications](/docs/vpc?topic=vpc-file-storage-profiles&interface=ui#dp2-profile).
 2. CSI driver not running
 
@@ -1526,6 +1711,9 @@ oc get pods -n kube-system | grep vpc-file-csi
 oc delete pod <csi-pod-name> -n kube-system
 ```
 {: codeblock}
+
+
+
 
 3. Resource group mismatch
 
@@ -1547,7 +1735,11 @@ Incomplete StorageProfile <ibmc-vpc-file-...-storage-class>, accessMode/volumeMo
 ```
 {: screen}
 
+
 Cause: The CDI fix that recognizes the `vpc.file.csi.ibm.io` provisioner is available only in {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21.17 or later and 4.22.7 or later. Without the fix, CDI cannot infer the `accessModes` and `volumeMode` values, and the `StorageProfile` stays incomplete. A new cluster installs {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.22.6 by default, and a cluster that is upgraded from 4.21 to 4.22 might also run a version without the fix.
+
+
+
 
 Solution: Verify the `StorageProfile` and, if it is incomplete, configure it manually.
 
@@ -1598,13 +1790,16 @@ Solution: Verify the `StorageProfile` and, if it is incomplete, configure it man
 
 4. Run the command from step 2 again to confirm that the `StorageProfile` is populated.
 
+
 This manual configuration is needed only for {{site.data.keyword.redhat_openshift_notm}} Virtualization versions earlier than 4.21.17 (4.21) and earlier than 4.22.7 (4.22). After you upgrade to a version that includes the fix, CDI populates the `StorageProfiles` automatically.
 {: note}
+
 
 #### Virtual machine creation fails with a clone error
 {: #vm-clone-error}
 
 Symptoms:
+
 
 - VM creation fails when you use a different StorageClass than the template.
 
@@ -1613,6 +1808,9 @@ Symptoms:
 Cause: The `StorageProfile` `cloneStrategy` is set to `snapshot`, which does not support cross-`StorageClass` cloning for this storage combination. Switching to `copy` (host-assisted) resolves the issue.
 
 Solution: Change the clone strategy as described in [Configuring the host-assisted clone strategy](#config-host-assisted-clone).
+
+
+
 
 #### File share mount fails
 {: #mount-failures}
@@ -1642,9 +1840,13 @@ Symptoms:
 
 Solutions:
 
+
 1. Increase the IOPS tier. Move to a higher IOPS StorageClass.
 2. Check file share utilization. Verify that the file share is not at capacity.
 3. Review VM resource allocation. Verify that VMs have adequate CPU and memory.
+
+
+
 
 ## Best practices and recommendations
 {: #best-practices}
@@ -1654,9 +1856,13 @@ Follow these architectural recommendations to optimize performance, storage tier
 ### Storage class selection
 {: #storageclass-selection}
 
+
 - Data disks. Match IOPS to workload requirements based on application needs.
 - Development and test. Use lower IOPS tiers for cost-effective nonproduction workloads.
 - Production. Use `Retain` reclaim policy to prevent accidental data loss.
+
+
+
 
 ### Capacity planning
 {: #capacity-planning}
@@ -1685,10 +1891,15 @@ Follow these architectural recommendations to optimize performance, storage tier
 ## Migration from VMware
 {: #vmware-migration}
 
+
 For organizations that migrate from VMware&reg; to {{site.data.keyword.redhat_openshift_notm}} Virtualization with IBM VPC File Storage:
+
+
+
 
 ### Storage comparison
 {: #storage-comparison}
+
 
 | VMware vSphere | {{site.data.keyword.redhat_openshift_notm}} Virtualization with File Storage |
 | ---------------- | ------------------------------------------- |
@@ -1699,6 +1910,9 @@ For organizations that migrate from VMware&reg; to {{site.data.keyword.redhat_op
 | Snapshots | VolumeSnapshots |
 | Linked Clones | Not supported by File Storage |
 {: caption="Storage feature comparison between VMware vSphere and OpenShift Virtualization" caption-side="bottom"}
+
+
+
 
 ### Migration considerations
 {: #migration-considerations}
@@ -1712,6 +1926,7 @@ For organizations that migrate from VMware&reg; to {{site.data.keyword.redhat_op
 ## Summary
 {: #summary}
 
+
 IBM VPC File Storage provides a robust, NFS-based storage solution for {{site.data.keyword.redhat_openshift_notm}} Virtualization workloads on {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service. Key takeaways:
 
 - Easy deployment. Installation by using the {{site.data.keyword.cloud_notm}} console or CLI add-on.
@@ -1719,8 +1934,12 @@ IBM VPC File Storage provides a robust, NFS-based storage solution for {{site.da
 - Data protection. Built-in snapshots and replication capabilities.
 - High availability. Multi-zone access with `ReadWriteMany` support.
 
+
+
+
 ## Additional resources
 {: #additional-resources}
+
 
 - [File Storage for VPC documentation](/docs/openshift?topic=openshift-storage-file-vpc-install)
 - [{{site.data.keyword.redhat_openshift_notm}} Virtualization documentation](https://docs.redhat.com/en/documentation/openshift_container_platform/4.18/html/virtualization/index){: external}
@@ -1728,3 +1947,6 @@ IBM VPC File Storage provides a robust, NFS-based storage solution for {{site.da
 - [File Storage profiles](/docs/vpc?topic=vpc-file-storage-profiles&interface=ui#dp2-profile)
 - [Troubleshooting File Storage](/docs/containers?topic=containers-ts-storage-vpc-file-eit-pvc-fails)
 - [IBM Developer tutorial](https://developer.ibm.com/tutorials/openshift-virtualization-ibm-cloud/){: external}
+
+
+

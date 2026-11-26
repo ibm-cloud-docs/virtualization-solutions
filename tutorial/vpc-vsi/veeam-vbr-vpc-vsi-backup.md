@@ -3,7 +3,7 @@
 copyright:
   years: 2026
 
-lastupdated: "2026-10-06"
+lastupdated: "2026-11-24"
 
 keywords: Veeam IBM Cloud VPC backup, Veeam VBR agent deployment IBM Cloud, scale-out backup repository IBM Cloud VPC, SOBR Cloud Object Storage IBM Cloud, Veeam protection groups VSI IBM Cloud, HMAC credentials COS Veeam IBM Cloud, Windows Linux backup agents IBM Cloud VPC, ReFS backup repository IBM Cloud, Veeam IBM Cloud VPC backup tutorial, Veeam Backup Replication IBM Cloud VSI
 
@@ -45,7 +45,7 @@ Review and meet the following prerequisites:
 - Basic understanding of backup and recovery concepts
 - Familiarity with Linux&reg; and Windows&reg; Server administration
 - An {{site.data.keyword.cloud_notm}} account with {{site.data.keyword.vpc_short}} access
-- Appropriate {{site.data.keyword.cloud_notm}} Identity and Access Management ([IAM](/docs/iam?topic=iam-iamoverview)) permissions to create and manage VPC resources
+- Appropriate {{site.data.keyword.cloud_notm}} Identity and Access Management [IAM](/docs/iam?topic=iam-iamoverview) permissions to create and manage VPC resources
 - Familiarity with the [Veeam Backup & Replication configuration tutorial](/docs/virtualization-solutions?topic=virtualization-solutions-veeam-vbr-vpc-vsi-configuration)
 - A working VBR 13 installation with configured repositories (Scale-Out Backup Repository (SOBR) that uses a local disk and {{site.data.keyword.cos_full_notm}})
 

@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025, 2026
-lastupdated: "2026-10-09"
+lastupdated: "2026-11-24"
 
 keywords: OpenShift Virtualization observability IBM Cloud, RHACM monitoring IBM Cloud, LokiStack logging OpenShift IBM Cloud, Prometheus metrics OpenShift Virtualization, Grafana dashboards OpenShift IBM Cloud, IBM Cloud Logs OpenShift integration, multi-cluster observability IBM Cloud, Thanos Querier OpenShift IBM Cloud, OpenShift observability design IBM Cloud, alerting configuration OpenShift Virtualization IBM Cloud
 
@@ -518,7 +518,7 @@ NOTE:
 - The bare-metal/RYO configuration of {{site.data.keyword.redhat_openshift_notm}} Kubernetes Service does not have the support for this option and requires a custom approach
 
 #### Installation and configuration
-{: #observability-design-install}
+{: #observability-design-install-config}
 
 To provision {{site.data.keyword.cloud_notm}} Logs and connect it to your OpenShift cluster, perform the following steps:
 
@@ -922,7 +922,7 @@ The {{site.data.keyword.cloud_notm}} Monitor instance provides a number of featu
 Many of these features are already available with the OpenShift base observability and RHACM observability. The main benefit of {{site.data.keyword.cloud_notm}} Monitoring is the additional support for other {{site.data.keyword.cloud_notm}} infrastructure, such as VPC virtual server instances, which makes it a single source of observability for all {{site.data.keyword.cloud_notm}} resources in an account. The metrics dashboard provided is also an IBM-created UI rather than Grafana.
 
 ##### Installation Instructions
-{: #observability-design-install}
+{: #observability-design-install-instructions}
 
 For more information, see [Manual installation process for Sysdig on OpenShift](https://docs.sysdig.com/en/administration/onprem-manual-installation-openshift/){: external} and [Adding an OpenShift cluster to {{site.data.keyword.cloud_notm}} Monitoring](/docs/monitoring?topic=monitoring-openshift_cluster).
 
