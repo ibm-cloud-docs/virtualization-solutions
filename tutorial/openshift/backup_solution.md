@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-06"
+lastupdated: "2026-12-09"
 lasttested: "[{LAST_TESTED_DATE}]"
 
 keywords: Kasten backup OpenShift IBM Cloud, Veeam Kasten IBM Cloud VPC, OpenShift Virtualization backup IBM Cloud, Kasten data protection ROKS, immutable backups OpenShift IBM Cloud, Kasten snapshot policies IBM Cloud, Kasten S3 backup OpenShift, NFS backup location OpenShift, Kasten restore VMs IBM Cloud, backup OpenShift Virtualization VMs IBM Cloud
@@ -417,7 +417,7 @@ See the following documentation that is an example for MS SQL server:
 ### Virtual servers that were migrated by using the Red Hat Migration Toolkit for Virtualization
 {: #virt-sol-openshift-backup-kasten-limitations-mtv}
 
-If you use Kasten to back up and restore virtual servers, some issues can occur. These issues occur for virtual servers that are migrated by using the Red Hat Migration Toolkit for Virtualization, if the migration plan is not archived and deleted after the migration. These issues can also occur because of references to storage resources that are not released after the migration. For more information, see [PVCs are stuck in a stopping state](https://access.redhat.com/solutions/7018107) {: external}.
+If you use Kasten to back up and restore virtual servers, some issues can occur. These issues occur for virtual servers that are migrated by using the Red Hat Migration Toolkit for Virtualization, if the migration plan is not archived and deleted after the migration. These issues can also occur because of references to storage resources that are not released after the migration. For more information, see [PVCs are stuck in a stopping state](https://access.redhat.com/kb/7018107){: external}.
 
 ### Federal Information Processing Standard (FIPS)
 {: #virt-sol-openshift-backup-kasten-limitations-fips}

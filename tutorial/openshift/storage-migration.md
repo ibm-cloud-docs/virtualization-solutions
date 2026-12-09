@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-11-24"
+lastupdated: "2026-12-09"
 
 keywords: storage migration OpenShift, storage class conversion, OpenShift Virtualization storage, live migration VMs, PVC migration OpenShift, persistent volume migration, VirtualMachineStorageMigrationPlan, cross-namespace VM migration, storage class migration, retentionPolicy deleteSource
 
@@ -49,7 +49,7 @@ Common reasons to migrate storage:
 
 Storage migration is built into the {{site.data.keyword.redhat_openshift_notm}} Virtualization operator where no additional operator installation is required. The migration controller uses `VirtualMachineStorageMigrationPlan` custom resources to move VM disk data between storage classes within the same cluster. The VM stays running throughout by using live storage migration.
 
-In {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21 and later, storage migration is fully native. Earlier versions of {{site.data.keyword.redhat_openshift_notm}} Container Platform used the Migration Toolkit for Containers (MTC) operator for storage migrations. MTC is no longer required for storage migrations. For more information, see [Migration Toolkit for Containers - end of life announcement](https://access.redhat.com/articles/7137482){: external}.
+In {{site.data.keyword.redhat_openshift_notm}} Virtualization 4.21 and later, storage migration is fully native. Earlier versions of {{site.data.keyword.redhat_openshift_notm}} Container Platform used the Migration Toolkit for Containers (MTC) operator for storage migrations. MTC is no longer required for storage migrations. For more information, see [Migration Toolkit for Containers - end of life announcement](https://access.redhat.com/kb/7137482){: external}.
 {: note}
 
 ### Key capabilities for VM storage migration
@@ -372,7 +372,7 @@ Cleanup
 :   Supports native live storage migration with minimal downtime (approximately one-second connection loss at cutover).
 
 Version 4.17
-:   Does not support live storage migration natively. Version 4.17 and earlier used the Migration Toolkit for Containers (MTC) operator for storage migrations. MTC is end of life and is no longer the recommended approach. For more information, see [Migration Toolkit for Containers - End of Life announcement](https://access.redhat.com/articles/7137482){: external}.
+:   Does not support live storage migration natively. Version 4.17 and earlier used the Migration Toolkit for Containers (MTC) operator for storage migrations. MTC is end of life and is no longer the recommended approach. For more information, see [Migration Toolkit for Containers - End of Life announcement](https://access.redhat.com/kb/7137482){: external}.
 
 ## Additional resources
 {: #additional-resources}

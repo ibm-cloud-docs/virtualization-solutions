@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-30"
+lastupdated: "2026-12-09"
 
 keywords: Red Hat OpenShift Virtualization, virtual servers, Red Hat OpenShift Kubernetes Service, VSI, ODF, RBD, OpenShift Data Foundation ODF, Ceph storage virtual machines, ODF storage classes configuration, VM live migration storage, replicated pools erasure coding, RBD block storage VMs, ODF capacity planning, snapshot backup VMs, bare metal NVMe storage, vSAN migration ODF
 
@@ -875,7 +875,7 @@ Several backup vendors provide solutions for {{site.data.keyword.redhat_openshif
 
 - Veeam&reg; Kasten: Kubernetes-native data protection with {{site.data.keyword.redhat_openshift_notm}} Virtualization support and incremental snapshot capabilities for ODF. For more information, see the [Veeam Kasten reference architecture](https://www.veeam.com/solution-briefs/veeam-kasten-and-red-hat-openshift-virtualization-reference-architecture_wp.pdf){: external}.
 - Trilio for Kubernetes: Backup and recovery for {{site.data.keyword.redhat_openshift_notm}} Virtualization workloads with ODF integration. For more information, see [Trilio {{site.data.keyword.redhat_openshift_notm}} Virtualization support](https://trilio.io/openshift-virtualization/kubevirt/){: external}.
-- Veritas NetBackup: Enterprise backup with {{site.data.keyword.redhat_openshift_notm}} Virtualization support. For more information, see [NetBackup enterprise data protection](https://www.cohesity.com/platform/netbackup/){: external}.
+- Veritas NetBackup: Enterprise backup with {{site.data.keyword.redhat_openshift_notm}} Virtualization support. For more information, see [NetBackup enterprise data protection](https://www.cohesity.com/products/netbackup/){: external}.
 
 ### Recommendations for VMware migrations
 {: #vmware-migration-recommendations}
