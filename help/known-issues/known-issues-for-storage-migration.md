@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-10-06"
+lastupdated: "2026-12-09"
 
 keywords: storage migration known issues OpenShift, VirtualMachineStorageMigrationPlan existing plan error, storage class conversion problems, nodeSelector migration warnings, volume capacity mismatch migration, OpenShift storage class migration, namespace migration plan conflicts, PVC migration issues OpenShift, migration plan deletion workflow, SubnetFindFailed VPC file storage, deleteSource retentionPolicy, source PVC deleted migration, ibm-cloud-provider-data subnet vpc file csi driver, SubnetFindFailed RC:404, VPC subnet resource group mismatch
 
@@ -86,7 +86,7 @@ Explanation
 Workaround
 :   Verify that the destination storage class supports the required access modes and has sufficient capacity before migration.
 
-For more information, see the [Red Hat solution article for volume capacity mismatch](https://access.redhat.com/solutions/6497941){: external}.
+For more information, see the [Red Hat solution article for volume capacity mismatch](https://access.redhat.com/kb/6497941){: external}.
 
 ### Issue: VM cannot start after failed migration — DataVolume recreated with wrong volumeMode
 {: #issue-dv-volumemode-corrupt}
