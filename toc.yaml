@@ -131,21 +131,6 @@ toc:
             navtitle: Configuring Localnet UDN for Red Hat OpenShift Virtualization
           - topic: tutorial/openshift/network-prerequisites.md
             navtitle: Red Hat OpenShift Network Prerequisites
-          - topicgroup:
-              label: Advanced networking
-              topics:
-              - topic: tutorial/openshift/advanced-networking-layer2-ipam.md
-                navtitle: Layer 2 secondary network with and without IPAM
-                tag: staging
-              - topic: tutorial/openshift/advanced-networking-dr-smbios.md
-                navtitle: Network DR — SMBIOS site detection
-                tag: staging
-              - topic: tutorial/openshift/advanced-networking-alb-load-balancer.md
-                navtitle: VPC Application Load Balancer with Localnet-attached VMs
-                tag: staging
-              - topic: tutorial/openshift/advanced-networking-vpc-mac-learning.md
-                navtitle: VPC MAC learning — using the VNI-assigned MAC
-                tag: staging
       - topicgroup:
           label: Virtual Servers for VPC
           topics:
